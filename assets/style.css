@@ -472,14 +472,37 @@ main {
   padding: 0 16px 24px;
 }
 
+.scores-row .field {
+  min-width: 0;
+}
+
 @media (max-width: 560px) {
   .scores-row {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
   }
   .scores-row .vs {
-    text-align: center;
-    padding: 0;
+    padding: 0 2px 12px;
+    font-size: 0.8rem;
+  }
+  .scores-row .field input {
+    padding: 8px;
+    font-size: 1rem;
+  }
+  .event-add {
+    gap: 8px;
+  }
+  .event-add .field input {
+    padding: 8px;
+    font-size: 1rem;
+  }
+  .event-points {
+    width: 88px;
+  }
+  .event-label {
+    flex: 1 1 100%;
+    order: 5;
   }
   .game-date {
     min-width: 0;
