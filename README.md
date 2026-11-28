@@ -1,0 +1,43 @@
+# Carcassonne — Comptage des points
+
+Application web autonome (HTML/CSS/JavaScript, aucune dépendance) pour comptabiliser
+les points de **Béatrice** et **Philippe** lors de parties de Carcassonne, et afficher
+des statistiques basées sur les valeurs saisies.
+
+## Utilisation
+
+Ouvrir simplement `index.html` dans un navigateur (double-clic, aucune installation ni
+connexion Internet requises). Les parties sont enregistrées localement dans le
+navigateur (`localStorage`).
+
+## Fonctionnalités
+
+- **Saisie des parties** : date, score de Béatrice, score de Philippe, note facultative.
+- **Historique** : liste des parties avec le vainqueur, modifiable et supprimable.
+- **Statistiques** :
+  - nombre de parties jouées et leader au total ;
+  - total et moyenne de points par joueur ;
+  - nombre et pourcentage de victoires, matchs nuls ;
+  - meilleure partie de chaque joueur ;
+  - plus grande marge de victoire ;
+  - série de victoires en cours.
+- **Graphiques** (SVG, sans bibliothèque externe) :
+  - scores par partie (barres groupées, 30 dernières parties) ;
+  - évolution des totaux cumulés ;
+  - répartition des victoires (camembert).
+- **Sauvegarde** : export et import des parties au format JSON, réinitialisation complète.
+
+## Structure
+
+- `index.html` — page principale
+- `assets/style.css` — styles
+- `assets/app.js` — logique (stockage, statistiques, graphiques, formulaire)
+
+## Développement
+
+La logique de statistiques (`computeStats`, `cumulativeSeries`, etc.) est testable sous Node :
+
+```bash
+node --check assets/app.js
+node -e "const {computeStats}=require('./assets/app.js'); console.log(computeStats([{id:'1',date:'2026-01-01',beatrice:80,philippe:75,createdAt:1}]))"
+```
