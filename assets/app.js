@@ -330,8 +330,9 @@ function renderLivePreview() {
   const hasB = bRaw !== "" && Number.isInteger(b) && b >= 0;
   const hasP = pRaw !== "" && Number.isInteger(p) && p >= 0;
   if (!hasB && !hasP) {
-    host.classList.add("hidden");
-    host.innerHTML = "";
+    const base = computeStats(loadGames().filter((g) => g.id !== editingId));
+    host.innerHTML = `Cumul actuel — <span class="b">${esc(PLAYERS.beatrice)} : ${fmt(base.totalB)}</span> · <span class="p">${esc(PLAYERS.philippe)} : ${fmt(base.totalP)}</span>`;
+    host.classList.remove("hidden");
     return;
   }
   const pv = computeLivePreview(loadGames(), editingId, hasB ? b : 0, hasP ? p : 0);
