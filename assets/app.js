@@ -344,7 +344,6 @@ function renderLivePreview() {
 }
 
 const CURRENT_KEY = "carcassonne-current-v1";
-let selectedPlayer = "beatrice";
 
 function loadCurrent() {
   try {
@@ -399,8 +398,6 @@ function renderCurrent() {
         <button type="button" class="btn danger small delete-event-btn" data-event-id="${esc(e.id)}">Supprimer</button>
       </div>`).join("");
   }
-  document.getElementById("pick-beatrice").classList.toggle("selected", selectedPlayer === "beatrice");
-  document.getElementById("pick-philippe").classList.toggle("selected", selectedPlayer === "philippe");
 }
 
 function onStartCurrent() {
@@ -411,16 +408,22 @@ function onStartCurrent() {
 function onAddEvent() {
   const c = loadCurrent();
   if (!c) return;
-  const raw = document.getElementById("event-points").value;
-  const points = Number(raw);
-  if (raw === "" || !Number.isInteger(points) || points < 1) {
-    alert("Saisis un nombre de points entier positif (au moins 1).");
+  const bRaw = document.getElementById("event-points-beatrice").value;
+  const pRaw = document.getElementById("event-points-philippe").value;
+  const b = Number(bRaw);
+  const p = Number(pRaw);
+  const hasB = bRaw !== "" && Number.isInteger(b) && b >= 0;
+  const hasP = pRaw !== "" && Number.isInteger(p) && p >= 0;
+  if ((!hasB || b < 1) && (!hasP || p < 1)) {
+    alert("Saisis au moins 1 point pour Béatrice ou pour Philippe.");
     return;
   }
   const label = document.getElementById("event-label").value.trim();
-  c.events.push({ id: newId(), player: selectedPlayer, points, label });
+  if (hasB && b >= 1) c.events.push({ id: newId(), player: "beatrice", points: b, label });
+  if (hasP && p >= 1) c.events.push({ id: newId(), player: "philippe", points: p, label });
   saveCurrent(c);
-  document.getElementById("event-points").value = "";
+  document.getElementById("event-points-beatrice").value = "";
+  document.getElementById("event-points-philippe").value = "";
   document.getElementById("event-label").value = "";
   renderCurrent();
 }
@@ -444,7 +447,6 @@ function onFinishCurrent() {
   games.push({ id: newId(), date: c.date, beatrice: s.b, philippe: s.p, note: c.note, createdAt: Date.now() });
   saveGames(games);
   clearCurrent();
-  selectedPlayer = "beatrice";
   renderCurrent();
   renderAll();
 }
@@ -615,8 +617,6 @@ function init() {
   document.getElementById("add-event-btn").addEventListener("click", onAddEvent);
   document.getElementById("finish-current-btn").addEventListener("click", onFinishCurrent);
   document.getElementById("cancel-current-btn").addEventListener("click", onCancelCurrent);
-  document.getElementById("pick-beatrice").addEventListener("click", () => { selectedPlayer = "beatrice"; renderCurrent(); });
-  document.getElementById("pick-philippe").addEventListener("click", () => { selectedPlayer = "philippe"; renderCurrent(); });
   document.getElementById("current-events").addEventListener("click", (ev) => {
     const btn = ev.target.closest(".delete-event-btn");
     if (btn) onDeleteEvent(btn.dataset.eventId);

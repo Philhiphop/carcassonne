@@ -374,27 +374,21 @@ main {
 }
 
 .event-points {
-  width: 110px;
+  width: 130px;
+}
+
+.event-points.beatrice input {
+  border-left: 5px solid var(--beatrice);
+}
+
+.event-points.philippe input {
+  border-left: 5px solid var(--philippe);
 }
 
 .event-label {
   flex: 1;
   min-width: 160px;
 }
-
-.player-picker {
-  display: flex;
-  gap: 8px;
-}
-
-.player-btn {
-  border: 2px solid transparent;
-}
-
-.player-btn.beatrice { border-color: var(--beatrice); color: var(--beatrice); }
-.player-btn.philippe { border-color: var(--philippe); color: var(--philippe); }
-.player-btn.beatrice.selected { background: var(--beatrice); color: #fff; }
-.player-btn.philippe.selected { background: var(--philippe); color: #fff; }
 
 .current-totals {
   font-size: 1.05rem;
@@ -498,7 +492,7 @@ main {
     font-size: 1rem;
   }
   .event-points {
-    width: 88px;
+    width: 96px;
   }
   .event-label {
     flex: 1 1 100%;

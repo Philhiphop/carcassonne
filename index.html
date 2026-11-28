@@ -68,13 +68,13 @@
           </div>
         </div>
         <div class="event-add">
-          <div class="player-picker" role="group" aria-label="Joueur qui marque">
-            <button type="button" class="btn player-btn beatrice selected" id="pick-beatrice" data-player="beatrice">Béatrice</button>
-            <button type="button" class="btn player-btn philippe" id="pick-philippe" data-player="philippe">Philippe</button>
+          <div class="field event-points beatrice">
+            <label for="event-points-beatrice">Points Béatrice</label>
+            <input type="number" id="event-points-beatrice" min="0" step="1" inputmode="numeric" placeholder="0">
           </div>
-          <div class="field event-points">
-            <label for="event-points">Points</label>
-            <input type="number" id="event-points" min="1" step="1" inputmode="numeric" placeholder="0">
+          <div class="field event-points philippe">
+            <label for="event-points-philippe">Points Philippe</label>
+            <input type="number" id="event-points-philippe" min="0" step="1" inputmode="numeric" placeholder="0">
           </div>
           <div class="field event-label">
             <label for="event-label">Détail (facultatif)</label>
