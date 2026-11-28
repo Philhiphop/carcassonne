@@ -6,6 +6,11 @@ const BAR_CHART_LIMIT = 30;
 
 const COLORS = { beatrice: "#d95d39", philippe: "#2e6f9e", draw: "#9c8f7a" };
 
+function todayIso() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+}
+
 function sortGames(games) {
   return [...games].sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? -1 : 1;
@@ -337,6 +342,119 @@ function renderLivePreview() {
   host.classList.remove("hidden");
 }
 
+const CURRENT_KEY = "carcassonne-current-v1";
+let selectedPlayer = "beatrice";
+
+function loadCurrent() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CURRENT_KEY));
+    if (parsed && typeof parsed.date === "string" && Array.isArray(parsed.events)) return parsed;
+  } catch (e) {}
+  return null;
+}
+
+function saveCurrent(c) {
+  localStorage.setItem(CURRENT_KEY, JSON.stringify(c));
+}
+
+function clearCurrent() {
+  localStorage.removeItem(CURRENT_KEY);
+}
+
+function sumEvents(events) {
+  let b = 0;
+  let p = 0;
+  for (const e of events) {
+    if (e.player === "beatrice") b += e.points;
+    else if (e.player === "philippe") p += e.points;
+  }
+  return { b, p };
+}
+
+function renderCurrent() {
+  const emptyBox = document.getElementById("current-empty");
+  const activeBox = document.getElementById("current-active");
+  if (!emptyBox || !activeBox) return;
+  const c = loadCurrent();
+  emptyBox.classList.toggle("hidden", !!c);
+  activeBox.classList.toggle("hidden", !c);
+  if (!c) return;
+  const dateEl = document.getElementById("current-date");
+  const noteEl = document.getElementById("current-note");
+  if (dateEl.value !== c.date) dateEl.value = c.date;
+  if (noteEl.value !== c.note) noteEl.value = c.note;
+  const s = sumEvents(c.events);
+  document.getElementById("current-totals").innerHTML =
+    `<span class="b">${esc(PLAYERS.beatrice)} : ${fmt(s.b)}</span> · <span class="p">${esc(PLAYERS.philippe)} : ${fmt(s.p)}</span> · ${c.events.length} saisie(s)`;
+  const list = document.getElementById("current-events");
+  if (!c.events.length) {
+    list.innerHTML = '<p class="empty">Aucun point saisi pour le moment.</p>';
+  } else {
+    list.innerHTML = c.events.slice().reverse().map((e) => `
+      <div class="event-row">
+        <span class="event-player ${e.player}">${esc(PLAYERS[e.player])}</span>
+        <span class="event-points">+${fmt(e.points)}</span>
+        <span class="event-label">${esc(e.label || "")}</span>
+        <button type="button" class="btn danger small delete-event-btn" data-event-id="${esc(e.id)}">Supprimer</button>
+      </div>`).join("");
+  }
+  document.getElementById("pick-beatrice").classList.toggle("selected", selectedPlayer === "beatrice");
+  document.getElementById("pick-philippe").classList.toggle("selected", selectedPlayer === "philippe");
+}
+
+function onStartCurrent() {
+  saveCurrent({ date: todayIso(), note: "", events: [] });
+  renderCurrent();
+}
+
+function onAddEvent() {
+  const c = loadCurrent();
+  if (!c) return;
+  const raw = document.getElementById("event-points").value;
+  const points = Number(raw);
+  if (raw === "" || !Number.isInteger(points) || points < 1) {
+    alert("Saisis un nombre de points entier positif (au moins 1).");
+    return;
+  }
+  const label = document.getElementById("event-label").value.trim();
+  c.events.push({ id: newId(), player: selectedPlayer, points, label });
+  saveCurrent(c);
+  document.getElementById("event-points").value = "";
+  document.getElementById("event-label").value = "";
+  renderCurrent();
+}
+
+function onDeleteEvent(id) {
+  const c = loadCurrent();
+  if (!c) return;
+  saveCurrent({ ...c, events: c.events.filter((e) => e.id !== id) });
+  renderCurrent();
+}
+
+function onFinishCurrent() {
+  const c = loadCurrent();
+  if (!c) return;
+  if (!c.events.length) {
+    alert("Ajoute au moins une saisie de points avant de terminer la partie.");
+    return;
+  }
+  const s = sumEvents(c.events);
+  const games = loadGames();
+  games.push({ id: newId(), date: c.date, beatrice: s.b, philippe: s.p, note: c.note, createdAt: Date.now() });
+  saveGames(games);
+  clearCurrent();
+  selectedPlayer = "beatrice";
+  renderCurrent();
+  renderAll();
+}
+
+function onCancelCurrent() {
+  if (!loadCurrent()) return;
+  if (!confirm("Annuler la partie en cours ? Les points saisis depuis le début de cette partie seront perdus.")) return;
+  clearCurrent();
+  renderCurrent();
+}
+
 function loadGames() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -383,9 +501,7 @@ function resetForm() {
   document.getElementById("form-title").textContent = "Nouvelle partie";
   document.getElementById("submit-btn").textContent = "Enregistrer la partie";
   document.getElementById("cancel-edit-btn").classList.add("hidden");
-  const today = new Date();
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  document.getElementById("game-date").value = iso;
+  document.getElementById("game-date").value = todayIso();
   renderLivePreview();
 }
 
@@ -494,6 +610,30 @@ function init() {
   });
   document.getElementById("score-beatrice").addEventListener("input", renderLivePreview);
   document.getElementById("score-philippe").addEventListener("input", renderLivePreview);
+  document.getElementById("start-current-btn").addEventListener("click", onStartCurrent);
+  document.getElementById("add-event-btn").addEventListener("click", onAddEvent);
+  document.getElementById("finish-current-btn").addEventListener("click", onFinishCurrent);
+  document.getElementById("cancel-current-btn").addEventListener("click", onCancelCurrent);
+  document.getElementById("pick-beatrice").addEventListener("click", () => { selectedPlayer = "beatrice"; renderCurrent(); });
+  document.getElementById("pick-philippe").addEventListener("click", () => { selectedPlayer = "philippe"; renderCurrent(); });
+  document.getElementById("current-events").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".delete-event-btn");
+    if (btn) onDeleteEvent(btn.dataset.eventId);
+  });
+  document.getElementById("current-date").addEventListener("change", () => {
+    const c = loadCurrent();
+    if (c) {
+      c.date = document.getElementById("current-date").value || todayIso();
+      saveCurrent(c);
+    }
+  });
+  document.getElementById("current-note").addEventListener("input", () => {
+    const c = loadCurrent();
+    if (c) {
+      c.note = document.getElementById("current-note").value;
+      saveCurrent(c);
+    }
+  });
   document.getElementById("history-list").addEventListener("click", (ev) => {
     const editBtn = ev.target.closest(".edit-btn");
     const deleteBtn = ev.target.closest(".delete-btn");
@@ -502,6 +642,7 @@ function init() {
   });
   resetForm();
   renderAll();
+  renderCurrent();
 }
 
 if (typeof document !== "undefined") {
@@ -509,5 +650,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { computeStats, computeLivePreview, cumulativeSeries, sortGames, validGame, formatDate };
+  module.exports = { computeStats, computeLivePreview, sumEvents, cumulativeSeries, sortGames, validGame, formatDate };
 }
