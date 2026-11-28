@@ -12,8 +12,8 @@ navigateur (`localStorage`).
 
 ## Fonctionnalités
 
-- **Saisie des parties** : date, score de Béatrice, score de Philippe, note facultative.
-- **Historique** : liste des parties avec le vainqueur, modifiable et supprimable.
+- **Saisie des parties** : date, score de Béatrice, score de Philippe, note facultative, avec **aperçu en direct** du détail et du cumul (« total actuel + points saisis = nouveau total ») pendant la saisie.
+- **Historique** : liste des parties avec le vainqueur, le **cumul des points après chaque partie**, modifiable et supprimable.
 - **Statistiques** :
   - nombre de parties jouées et leader au total ;
   - total et moyenne de points par joueur ;
