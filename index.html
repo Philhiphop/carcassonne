@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carcassonne — Comptage des points</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <svg class="meeple" viewBox="0 0 100 120" aria-hidden="true">
+      <circle cx="50" cy="22" r="16"></circle>
+      <path d="M50 38 C30 38 26 52 24 66 L16 96 C15 102 20 106 25 103 L38 92 L38 112 C38 116 42 118 50 118 C58 118 62 116 62 112 L62 92 L75 103 C80 106 85 102 84 96 L76 66 C74 52 70 38 50 38 Z"></path>
+    </svg>
+    <div>
+      <h1>Carcassonne</h1>
+      <p class="subtitle">Comptage des points de Béatrice et Philippe</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="form-card">
+      <h2 id="form-title">Nouvelle partie</h2>
+      <form id="game-form" novalidate>
+        <input type="hidden" id="game-id">
+        <div class="field">
+          <label for="game-date">Date de la partie</label>
+          <input type="date" id="game-date" required>
+        </div>
+        <div class="scores-row">
+          <div class="field score-beatrice">
+            <label for="score-beatrice">Béatrice</label>
+            <input type="number" id="score-beatrice" min="0" step="1" inputmode="numeric" required placeholder="0">
+          </div>
+          <div class="vs">VS</div>
+          <div class="field score-philippe">
+            <label for="score-philippe">Philippe</label>
+            <input type="number" id="score-philippe" min="0" step="1" inputmode="numeric" required placeholder="0">
+          </div>
+        </div>
+        <div class="field">
+          <label for="game-note">Note (facultative)</label>
+          <input type="text" id="game-note" maxlength="120" placeholder="Extension utilisée, remarques…">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="submit-btn">Enregistrer la partie</button>
+          <button type="button" class="btn ghost hidden" id="cancel-edit-btn">Annuler la modification</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Statistiques</h2>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="charts">
+        <div class="chart-box">
+          <h3>Scores par partie</h3>
+          <div id="chart-bars" class="chart"></div>
+        </div>
+        <div class="chart-box">
+          <h3>Totaux cumulés</h3>
+          <div id="chart-lines" class="chart"></div>
+        </div>
+        <div class="chart-box">
+          <h3>Répartition des victoires</h3>
+          <div id="chart-donut" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="history-header">
+        <h2>Historique des parties</h2>
+        <div class="history-actions">
+          <button type="button" class="btn ghost" id="export-btn">Exporter (JSON)</button>
+          <label class="btn ghost file-btn">Importer (JSON)
+            <input type="file" id="import-input" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" class="btn danger" id="reset-btn">Tout effacer</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Données enregistrées localement dans votre navigateur (localStorage).</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
