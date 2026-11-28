@@ -79,6 +79,23 @@ function computeStats(games) {
   };
 }
 
+function computeLivePreview(games, excludeId, beatrice, philippe) {
+  const base = computeStats(games.filter((g) => g.id !== excludeId));
+  const totalB = base.totalB + beatrice;
+  const totalP = base.totalP + philippe;
+  const leader = totalB === totalP ? null : totalB > totalP ? "beatrice" : "philippe";
+  return {
+    baseB: base.totalB,
+    baseP: base.totalP,
+    beatrice,
+    philippe,
+    totalB,
+    totalP,
+    leader,
+    diff: Math.abs(totalB - totalP),
+  };
+}
+
 function cumulativeSeries(sorted) {
   let b = 0;
   let p = 0;
@@ -267,22 +284,57 @@ function winnerBadge(g) {
 function renderHistory(games) {
   const host = document.getElementById("history-list");
   if (!host) return;
-  const sorted = sortGames(games).slice().reverse();
-  if (!sorted.length) {
+  const sorted = sortGames(games);
+  const cumul = new Map();
+  let cumB = 0;
+  let cumP = 0;
+  for (const g of sorted) {
+    cumB += g.beatrice;
+    cumP += g.philippe;
+    cumul.set(g.id, { b: cumB, p: cumP });
+  }
+  const rows = sorted.slice().reverse();
+  if (!rows.length) {
     host.innerHTML = '<p class="empty">Aucune partie enregistrée pour le moment.</p>';
     return;
   }
-  host.innerHTML = sorted.map((g) => `
+  host.innerHTML = rows.map((g) => {
+    const c = cumul.get(g.id);
+    return `
     <div class="game-row" data-id="${esc(g.id)}">
       <span class="game-date">${esc(formatDate(g.date))}</span>
       <span class="game-score"><span class="b">${fmt(g.beatrice)}</span> – <span class="p">${fmt(g.philippe)}</span></span>
       ${winnerBadge(g)}
+      <span class="game-cumul">cumul <span class="b">${fmt(c.b)}</span> – <span class="p">${fmt(c.p)}</span></span>
       <span class="game-note">${esc(g.note || "")}</span>
       <span class="game-actions">
         <button type="button" class="btn ghost small edit-btn" data-id="${esc(g.id)}">Modifier</button>
         <button type="button" class="btn danger small delete-btn" data-id="${esc(g.id)}">Supprimer</button>
       </span>
-    </div>`).join("");
+    </div>`;
+  }).join("");
+}
+
+function renderLivePreview() {
+  const host = document.getElementById("live-preview");
+  if (!host) return;
+  const bRaw = document.getElementById("score-beatrice").value;
+  const pRaw = document.getElementById("score-philippe").value;
+  const b = Number(bRaw);
+  const p = Number(pRaw);
+  const hasB = bRaw !== "" && Number.isInteger(b) && b >= 0;
+  const hasP = pRaw !== "" && Number.isInteger(p) && p >= 0;
+  if (!hasB && !hasP) {
+    host.classList.add("hidden");
+    host.innerHTML = "";
+    return;
+  }
+  const pv = computeLivePreview(loadGames(), editingId, hasB ? b : 0, hasP ? p : 0);
+  const leaderTxt = pv.leader
+    ? `<span class="${pv.leader === "beatrice" ? "b" : "p"}">leader après cette partie : ${esc(PLAYERS[pv.leader])} (+${fmt(pv.diff)})</span>`
+    : `match nul au total après cette partie`;
+  host.innerHTML = `Après cette partie — <span class="b">${esc(PLAYERS.beatrice)} : ${fmt(pv.baseB)} + ${fmt(pv.beatrice)} = ${fmt(pv.totalB)}</span> · <span class="p">${esc(PLAYERS.philippe)} : ${fmt(pv.baseP)} + ${fmt(pv.philippe)} = ${fmt(pv.totalP)}</span> · ${leaderTxt}`;
+  host.classList.remove("hidden");
 }
 
 function loadGames() {
@@ -334,6 +386,7 @@ function resetForm() {
   const today = new Date();
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   document.getElementById("game-date").value = iso;
+  renderLivePreview();
 }
 
 function startEdit(id) {
@@ -349,6 +402,7 @@ function startEdit(id) {
   document.getElementById("submit-btn").textContent = "Mettre à jour";
   document.getElementById("cancel-edit-btn").classList.remove("hidden");
   document.getElementById("form-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  renderLivePreview();
 }
 
 function onSubmit(ev) {
@@ -438,6 +492,8 @@ function init() {
     if (ev.target.files && ev.target.files[0]) onImport(ev.target.files[0]);
     ev.target.value = "";
   });
+  document.getElementById("score-beatrice").addEventListener("input", renderLivePreview);
+  document.getElementById("score-philippe").addEventListener("input", renderLivePreview);
   document.getElementById("history-list").addEventListener("click", (ev) => {
     const editBtn = ev.target.closest(".edit-btn");
     const deleteBtn = ev.target.closest(".delete-btn");
@@ -453,5 +509,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { computeStats, cumulativeSeries, sortGames, validGame, formatDate };
+  module.exports = { computeStats, computeLivePreview, cumulativeSeries, sortGames, validGame, formatDate };
 }
