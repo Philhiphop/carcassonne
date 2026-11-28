@@ -12,7 +12,8 @@ navigateur (`localStorage`).
 
 ## Fonctionnalités
 
-- **Saisie des parties** : date, score de Béatrice, score de Philippe, note facultative, avec **aperçu en direct** du détail et du cumul (« total actuel + points saisis = nouveau total ») pendant la saisie.
+- **Partie en cours** : saisie des points **au fur et à mesure des actions** (plusieurs saisies à la suite pour un même joueur, aucune pour l'autre), avec cumul en direct et détail facultatif (ville, route, abbaye…) ; « Terminer la partie » enregistre la somme des saisies comme une partie.
+- **Saisie rapide** : date, score de Béatrice, score de Philippe, note facultative, avec **aperçu en direct** du détail et du cumul (« total actuel + points saisis = nouveau total ») pendant la saisie.
 - **Historique** : liste des parties avec le vainqueur, le **cumul des points après chaque partie**, modifiable et supprimable.
 - **Statistiques** :
   - nombre de parties jouées et leader au total ;

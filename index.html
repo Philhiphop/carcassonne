@@ -50,6 +50,47 @@
       </form>
     </section>
 
+    <section class="card" id="current-card">
+      <h2>Partie en cours</h2>
+      <div id="current-empty">
+        <p class="empty">Aucune partie en cours. Démarre une partie pour saisir les points au fur et à mesure des actions (plusieurs saisies possibles pour un même joueur, aucune pour l'autre).</p>
+        <button type="button" class="btn primary" id="start-current-btn">Démarrer une partie</button>
+      </div>
+      <div id="current-active" class="hidden">
+        <div class="current-grid">
+          <div class="field">
+            <label for="current-date">Date de la partie</label>
+            <input type="date" id="current-date">
+          </div>
+          <div class="field">
+            <label for="current-note">Note (facultative)</label>
+            <input type="text" id="current-note" maxlength="120" placeholder="Extension utilisée, remarques…">
+          </div>
+        </div>
+        <div class="event-add">
+          <div class="player-picker" role="group" aria-label="Joueur qui marque">
+            <button type="button" class="btn player-btn beatrice selected" id="pick-beatrice" data-player="beatrice">Béatrice</button>
+            <button type="button" class="btn player-btn philippe" id="pick-philippe" data-player="philippe">Philippe</button>
+          </div>
+          <div class="field event-points">
+            <label for="event-points">Points</label>
+            <input type="number" id="event-points" min="1" step="1" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field event-label">
+            <label for="event-label">Détail (facultatif)</label>
+            <input type="text" id="event-label" maxlength="60" placeholder="ville, route, abbaye…">
+          </div>
+          <button type="button" class="btn primary" id="add-event-btn">Ajouter</button>
+        </div>
+        <div class="current-totals" id="current-totals"></div>
+        <div id="current-events"></div>
+        <div class="form-actions">
+          <button type="button" class="btn primary" id="finish-current-btn">Terminer la partie</button>
+          <button type="button" class="btn danger" id="cancel-current-btn">Annuler la partie</button>
+        </div>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Statistiques</h2>
       <div class="stats-grid" id="stats-grid"></div>
